@@ -19,7 +19,7 @@ Un ordinateur ne comprend pas une "photo", il comprend des nombres.
 La Partie 1 regarde chaque image et calcule 3 nombres qui la décrivent :
 - combien de rouille il y a (pct_rouille),
 - à quel point la surface est abîmée/rugueuse (rugosite),
-- une 3e mesure (votre_variable).
+- une 3e mesure (madensité).
 
 Sans cette étape, le programme n'aurait rien à analyser.
 Résultat : un tableau de nombres (le fichier `features_mais.csv`).

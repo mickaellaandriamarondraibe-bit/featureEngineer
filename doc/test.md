@@ -77,7 +77,7 @@ Résultat attendu (les chiffres dépendent de tes images) :
 ```
 pct_rouille    : seuil = 0.0230 , purete = 0.75
 rugosite       : seuil = 0.0067 , purete = 1.0
-votre_variable : seuil = 6.2422 , purete = 1.0
+madensité : seuil = 6.2422 , purete = 1.0
 ```
 
 Plus la valeur "purete" est proche de **1.0**, mieux la caractéristique sépare

@@ -108,14 +108,14 @@ cd src
 ```
 pct_rouille    : seuil = 0.0230 , purete = 0.75
 rugosite       : seuil = 0.0067 , purete = 1.0
-votre_variable : seuil = 6.2422 , purete = 1.0
+madensité : seuil = 6.2422 , purete = 1.0
 ```
 
 ### Comment lire ce résultat
 
 Pour chaque caractéristique, le programme a trouvé le meilleur seuil et son score :
 
-- `rugosite` et `votre_variable` ont un score de **1.0** : avec ces deux
+- `rugosite` et `madensité` ont un score de **1.0** : avec ces deux
   caractéristiques, on peut séparer **parfaitement** les feuilles saines des
   malades. Ce sont les meilleures pour décider.
 - `pct_rouille` a un score de **0.75** : elle sépare moins bien, il reste un peu

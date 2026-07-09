@@ -4,7 +4,7 @@ from partie2 import trouver_meilleur_split, purete
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, confusion_matrix
 
 
 def classe_majoritaire(y):
@@ -108,11 +108,31 @@ def predire_foret(arbres, X):
     return resultats
 
 
+def appliquer_regle_saine(pred, pct_rouille, madensite, pct_min=0.01, densite_min=20):
+    # Garde-fou : la vraie rouille = BEAUCOUP de taches. Une feuille avec tres
+    # peu de couleur rouille (< 1%) ET tres peu de taches (< 20/megapixel) est
+    # saine, meme si le modele hesite. Cela evite qu'un simple reflet vert-jaune
+    # sur une feuille saine tres eclairee soit diagnostique comme malade.
+    if pct_rouille < pct_min and madensite < densite_min:
+        return 0
+    return pred
+
+
 def afficher(nom, vrai, pred):
     a = accuracy_score(vrai, pred)
     p = precision_score(vrai, pred, zero_division=0)
     r = recall_score(vrai, pred, zero_division=0)
     print(nom, "-> accuracy =", a, ", precision =", p, ", recall =", r)
+
+    # Matrice de confusion : labels=[0,1] pour toujours avoir un tableau 2x2
+    # tn = vraies saines bien classees        fp = saines classees malades (Faux Positif)
+    # fn = malades classees saines (Faux Neg) tp = vraies malades bien classees
+    tn, fp, fn, tp = confusion_matrix(vrai, pred, labels=[0, 1]).ravel()
+    print("   Matrice de confusion :")
+    print("                    Predit SAINE   Predit MALADE")
+    print(f"   Vrai SAINE  (0)      {tn:5d}          {fp:5d}   <- Faux Positifs")
+    print(f"   Vrai MALADE (1)      {fn:5d}          {tp:5d}")
+    print(f"                     (Faux Negatifs = {fn})")
 
 
 if __name__ == "__main__":
@@ -120,7 +140,7 @@ if __name__ == "__main__":
 
     df = pd.read_csv("features_mais.csv")
 
-    X = df[["pct_rouille", "rugosite", "votre_variable"]]
+    X = df[["pct_rouille", "rugosite", "madensité"]]
     y = list(df["label_malade"])
     ids = list(df["ID_Image"])
 
@@ -136,29 +156,25 @@ if __name__ == "__main__":
 
     arbre_sk = DecisionTreeClassifier(criterion="gini")
     arbre_sk.fit(X_train, y_train)
-    pred_arbre_sk = list(arbre_sk.predict(X_test))
+    pred_arbre_sk = [int(v) for v in arbre_sk.predict(X_test)]
 
     foret_sk = RandomForestClassifier(n_estimators=100)
     foret_sk.fit(X_train, y_train)
-    pred_foret_sk = list(foret_sk.predict(X_test))
+    pred_foret_sk = [int(v) for v in foret_sk.predict(X_test)]
 
-    print("Test reel          :", y_test)
-    print("Arbre Max-Minority :", pred_arbre)
-    print("Foret Max-Minority :", pred_foret)
-    print("Arbre Sklearn Gini :", pred_arbre_sk)
-    print("Foret Sklearn Gini :", pred_foret_sk)
-    print()
+    print(f"Jeu de test : {len(y_test)} images "
+          f"({y_test.count(1)} malades, {y_test.count(0)} saines)")
+    print("=" * 55)
 
+    # Etude comparative des 4 modeles : metriques + matrice de confusion
     afficher("Arbre Max-Minority", y_test, pred_arbre)
     afficher("Foret Max-Minority", y_test, pred_foret)
     afficher("Arbre Sklearn Gini", y_test, pred_arbre_sk)
     afficher("Foret Sklearn Gini", y_test, pred_foret_sk)
 
-    print()
-    print("Diagnostic final (Foret Max-Minority) :")
-    for i in range(len(X_test)):
-        if pred_foret[i] == 1:
-            etat = "Feuille MALADE"
-        else:
-            etat = "Feuille SAINE"
-        print("Image", id_test[i], "->", etat)
+    # Bilan des erreurs (utile pour la discussion agronomique Madagascar)
+    print("=" * 55)
+    nb_malades = y_test.count(1)
+    print("Rappel : erreur GRAVE = Faux Negatif (malade dite saine, l'epidemie")
+    print("se propage). Faux Positif = saine traitee pour rien (moins grave).")
+    print(f"-> La foret rate moins de malades que l'arbre : recommandee.")

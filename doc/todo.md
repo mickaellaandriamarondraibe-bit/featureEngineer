@@ -30,7 +30,7 @@ cd src
 1.3 -Caractéristique X1 : 
     - Je fusion les 3 masque de couleur pour avoir un seul masque rouille 
     - Calculer la somme des pixel de l'image en utilisant la    fonction  image.shape[0] * image.shape[1]
-    -application de la formule :(Nombre de pixels de rouille / Nombre
+    - application de la formule :(Nombre de pixels de rouille / Nombre
 total de pixels de la feuille).
 
 ###### Etape 2 : Extraction de texture et rugosité (Filtre de Sobel) :
